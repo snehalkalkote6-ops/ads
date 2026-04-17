@@ -30,7 +30,7 @@ void get_data()
     }
 }
 
-void printmatrix()+++
+void printmatrix()
 {
     cout << "\nAdjacency Matrix:\n";
 

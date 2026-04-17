@@ -1,80 +1,118 @@
-#include<iostream>
+#include <iostream>
+#include <limits.h>
 using namespace std;
 
-#define MAX 10
-#define INF 999
+#define V 6
 
-int main()
+string city[V] = {"Pune","Mumbai","Nashik","Nagpur","Sambhajinagar","Kolhapur"};
+
+int getIndex(string name)
 {
-    int graph[MAX][MAX], vertex, edges;
-    int start, end;
-
-    // Initialize graph
-    for(int i = 0; i < MAX; i++)
-        for(int j = 0; j < MAX; j++)
-            graph[i][j] = INF;
-
-    cout << "Enter number of cities: ";
-    cin >> vertex;
-
-    cout << "Enter number of roads: ";
-    cin >> edges;
-
-    // Input edges
-    for(int i = 0; i < edges; i++)
+    for(int i=0;i<V;i++)
     {
-        int u, v, w;
-        cout << "Enter source destination distance: ";
-        cin >> u >> v >> w;
-        graph[u][v] = graph[v][u] = w; // undirected
+        if(city[i]==name)
+            return i;
     }
+    return -1;
+}
 
-    cout << "Enter starting city: ";
-    cin >> start;
+int minDistance(int dist[], bool sptSet[])
+{
+    int min = INT_MAX, min_index;
 
-    cout << "Enter destination city: ";
-    cin >> end;
-
-    int dist[MAX], visited[MAX];
-
-    // Initialize
-    for(int i = 0; i < vertex; i++)
+    for(int v=0; v<V; v++)
     {
-        dist[i] = INF;
-        visited[i] = 0;
-    }
-
-    dist[start] = 0;
-
-    // Dijkstra Algorithm
-    for(int count = 0; count < vertex - 1; count++)
-    {
-        int min = INF, u;
-
-        // Find minimum distance vertex
-        for(int i = 0; i < vertex; i++)
+        if(!sptSet[v] && dist[v] <= min)
         {
-            if(!visited[i] && dist[i] < min)
-            {
-                min = dist[i];
-                u = i;
-            }
+            min = dist[v];
+            min_index = v;
         }
+    }
 
-        visited[u] = 1;
+    return min_index;
+}
 
-        // Update distances
-        for(int v = 0; v < vertex; v++)
+void printPath(int parent[], int j)
+{
+    if(parent[j] == -1)
+        return;
+
+    printPath(parent, parent[j]);
+    cout << " -> " << city[j];
+}
+
+void dijkstra(int graph[V][V], int src, int dest)
+{
+    int dist[V];
+    bool sptSet[V];
+    int parent[V];
+
+    for(int i=0;i<V;i++)
+    {
+        dist[i] = INT_MAX;
+        sptSet[i] = false;
+        parent[i] = -1;
+    }
+
+    dist[src] = 0;
+
+    for(int count=0; count<V-1; count++)
+    {
+        int u = minDistance(dist, sptSet);
+        sptSet[u] = true;
+
+        for(int v=0; v<V; v++)
         {
-            if(!visited[v] && graph[u][v] != INF &&
+            if(!sptSet[v] && graph[u][v] &&
+               dist[u] != INT_MAX &&
                dist[u] + graph[u][v] < dist[v])
             {
+                parent[v] = u;
                 dist[v] = dist[u] + graph[u][v];
             }
         }
     }
 
-    cout << "\nShortest Distance from " << start << " to " << end << " = " << dist[end];
+    cout << "\nShortest Distance: " << dist[dest] << endl;
+    cout << "Path: " << city[src];
+    printPath(parent, dest);
+    cout << endl;
+}
+
+int main()
+{
+    int graph[V][V] =
+    {
+        {0,4,6,0,0,7},
+        {4,0,5,9,0,0},
+        {6,5,0,8,3,0},
+        {0,9,8,0,6,0},
+        {0,0,3,6,0,5},
+        {7,0,0,0,5,0}
+    };
+
+    string source,destination;
+
+    cout << "Available Cities:\n";
+    for(int i=0;i<V;i++)
+        cout << city[i] << endl;
+
+    cout << "\nEnter Source City: ";
+    cin >> source;
+
+    cout << "Enter Destination City: ";
+    cin >> destination;
+
+    int src = getIndex(source);
+    int dest = getIndex(destination);
+
+    if(src == -1 || dest == -1)
+    {
+        cout << "Invalid city name!" << endl;
+        return 0;
+    }
+
+    dijkstra(graph, src, dest);
 
     return 0;
-}
+} 
